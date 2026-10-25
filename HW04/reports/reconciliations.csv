@@ -1,0 +1,17 @@
+stage,reconciliation,rows_compared,rows_agree,note,agree_rate
+raw,fact_fees.aum_basis vs fact_portfolio_snapshot.aum (same client-month),122197,122197,"stored sum 538,491,810,665.51 vs snapshot sum 538,491,810,665.51",1.0
+raw,fact_fees.amount vs snapshot aum * bps_charged / 10000 / 12,122197,122197,"recomputed total 204,675,583.12 vs stored 204,675,583.12",1.0
+raw,fact_transactions.amount vs shares * price (Buy/Sell/Dividend),197175,196339,"recomputed total 12,475,688,407.03 vs stored 12,579,735,404.24",0.99576
+raw,fact_fees.advisor_id vs dim_client.advisor_id,122197,122197,0 rows have no client to compare,1.0
+raw,fact_portfolio_snapshot.advisor_id vs dim_client.advisor_id,129547,129547,0 rows have no client to compare,1.0
+raw,fact_transactions.advisor_id vs dim_client.advisor_id,298772,298572,200 rows have no client to compare,0.999331
+raw,fact_portfolio_snapshot.account_type vs dim_client.primary_account_type,129547,129547,,1.0
+raw,fact_portfolio_snapshot.active_alpha_ytd vs return_ytd - benchmark_return_ytd,129547,129247,300 rows unparseable,0.997684
+clean,fact_fees.aum_basis vs fact_portfolio_snapshot.aum (same client-month),122197,122197,"stored sum 538,491,810,665.51 vs snapshot sum 538,491,810,665.51",1.0
+clean,fact_fees.amount vs snapshot aum * bps_charged / 10000 / 12,122197,122197,"recomputed total 204,675,583.12 vs stored 204,675,583.12",1.0
+clean,fact_transactions.amount vs shares * price (Buy/Sell/Dividend),197044,197044,"recomputed total 12,571,369,934.25 vs stored 12,571,369,932.59",1.0
+clean,fact_fees.advisor_id vs dim_client.advisor_id,122197,122197,0 rows have no client to compare,1.0
+clean,fact_portfolio_snapshot.advisor_id vs dim_client.advisor_id,129547,129547,0 rows have no client to compare,1.0
+clean,fact_transactions.advisor_id vs dim_client.advisor_id,298572,298572,0 rows have no client to compare,1.0
+clean,fact_portfolio_snapshot.account_type vs dim_client.primary_account_type,129547,129547,,1.0
+clean,fact_portfolio_snapshot.active_alpha_ytd vs return_ytd - benchmark_return_ytd,129547,129547,0 rows unparseable,1.0

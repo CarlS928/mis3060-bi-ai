@@ -91,8 +91,10 @@ COLUMNS = {
         "city": {"type": "text"},
         "state": {"type": "text", "allowed": US_STATES},
         "zip_code": {"type": "zip"},
+        # "Unknown" is the documented not-on-file code (decision D03): a valid value, but still missing data
         "risk_profile": {"type": "text", "allowed": ["Conservative", "Moderately Conservative", "Balanced",
-                                                     "Moderately Aggressive", "Aggressive"]},
+                                                     "Moderately Aggressive", "Aggressive", "Unknown"],
+                         "missing_tokens": ["Unknown"]},
         "client_tier": {"type": "text", "allowed": ["Retail", "HNW", "UHNW"]},
         "primary_account_type": {"type": "text", "allowed": ["Taxable", "IRA", "Roth IRA", "Trust", "529"]},
         "initial_aum": {"type": "float", "min": 0.01},

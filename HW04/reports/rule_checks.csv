@@ -1,0 +1,101 @@
+stage,table,column,rule,rows_checked,rows_passed,failures,pass_rate
+raw,dim_advisor,region,allowed values,25,25,0,1.0
+raw,dim_advisor,years_experience,"range [0, 60]",25,25,0,1.0
+raw,dim_advisor,aum_target_mm,"range [1, inf]",25,25,0,1.0
+raw,dim_client,age,"range [18, 110]",2525,2525,0,1.0
+raw,dim_client,state,allowed values,2525,2447,78,0.969109
+raw,dim_client,risk_profile,value on file (not blank / not a missing code),2525,2449,76,0.969901
+raw,dim_client,risk_profile,allowed values,2449,2449,0,1.0
+raw,dim_client,client_tier,allowed values,2525,2525,0,1.0
+raw,dim_client,primary_account_type,allowed values,2525,2525,0,1.0
+raw,dim_client,initial_aum,"range [0.01, inf]",2525,2525,0,1.0
+raw,dim_client,client_since,"range [2000-01-01, 2024-12-31]",2525,2525,0,1.0
+raw,dim_date,date,"range [2020-01-01, 2024-12-31]",1827,1827,0,1.0
+raw,dim_date,year,"range [2020, 2024]",1827,1827,0,1.0
+raw,dim_date,quarter,"range [1, 4]",1827,1827,0,1.0
+raw,dim_date,month,"range [1, 12]",1827,1827,0,1.0
+raw,dim_date,month_name,allowed values,1827,1827,0,1.0
+raw,dim_date,week_of_year,"range [1, 53]",1827,1827,0,1.0
+raw,dim_date,day_of_week,allowed values,1827,1827,0,1.0
+raw,dim_security,ticker,"pattern [A-Z]{1,5}",500,500,0,1.0
+raw,dim_security,asset_class,allowed values,500,500,0,1.0
+raw,dim_security,expense_ratio_bps,"range [0, 300]",219,219,0,1.0
+raw,fact_fees,fee_date,"range [2020-01-01, 2024-12-31]",122197,122197,0,1.0
+raw,fact_fees,fee_type,allowed values,122197,122197,0,1.0
+raw,fact_fees,aum_basis,"range [0.01, inf]",122197,122197,0,1.0
+raw,fact_fees,bps_charged,"range [0, 300]",122197,122197,0,1.0
+raw,fact_fees,amount,"range [0, inf]",122197,122197,0,1.0
+raw,fact_portfolio_snapshot,snapshot_date,"range [2020-01-01, 2024-12-31]",129547,129547,0,1.0
+raw,fact_portfolio_snapshot,year,"range [2020, 2024]",129547,129547,0,1.0
+raw,fact_portfolio_snapshot,month,"range [1, 12]",129547,129547,0,1.0
+raw,fact_portfolio_snapshot,aum,"range [0, inf]",129547,129547,0,1.0
+raw,fact_portfolio_snapshot,return_ytd,"range [-1, inf]",129547,129247,300,0.997684
+raw,fact_portfolio_snapshot,benchmark_return_ytd,"range [-1, inf]",129547,129547,0,1.0
+raw,fact_portfolio_snapshot,cash_pct,"range [0, 1]",129547,129547,0,1.0
+raw,fact_portfolio_snapshot,account_type,allowed values,129547,129547,0,1.0
+raw,fact_transactions,txn_date,"range [2020-01-01, 2024-12-31]",298772,298772,0,1.0
+raw,fact_transactions,txn_type,allowed values,298772,298772,0,1.0
+raw,fact_transactions,shares,"range [0.0001, inf]",197175,196339,836,0.99576
+raw,fact_transactions,price,"range [0.01, inf]",197175,197175,0,1.0
+raw,fact_transactions,amount,"range [0.01, inf]",298772,298772,0,1.0
+raw,fact_transactions,shares,sign: shares > 0 on every Buy/Sell/Dividend,197175,196339,836,0.99576
+raw,fact_transactions,amount,sign: amount > 0 on every row,298772,298772,0,1.0
+raw,fact_transactions,security_id/shares/price,blank exactly on cash-flow types,298772,298772,0,1.0
+raw,fact_transactions,amount,amount = shares * price (+-0.01),197175,196339,836,0.99576
+raw,fact_fees,amount,amount = aum_basis*bps/10000/12 (+-0.01),122197,122197,0,1.0
+raw,fact_fees,fee_date,fee_date is 1st of month,122197,122197,0,1.0
+raw,fact_portfolio_snapshot,year/month,year/month agree with snapshot_date,129547,129547,0,1.0
+raw,fact_portfolio_snapshot,active_alpha_ytd,alpha = return - benchmark (+-0.00005),129547,129247,300,0.997684
+raw,dim_security,sector/expense_ratio_bps,ETF: no sector + has expense ratio; stock: reverse,500,500,0,1.0
+raw,dim_client,client_tier,tier agrees with initial_aum band,2525,2525,0,1.0
+raw,dim_date,derived columns,year/quarter/month/day names agree with date,1827,1827,0,1.0
+clean,dim_advisor,region,allowed values,25,25,0,1.0
+clean,dim_advisor,years_experience,"range [0, 60]",25,25,0,1.0
+clean,dim_advisor,aum_target_mm,"range [1, inf]",25,25,0,1.0
+clean,dim_client,age,"range [18, 110]",2500,2500,0,1.0
+clean,dim_client,state,allowed values,2500,2500,0,1.0
+clean,dim_client,risk_profile,value on file (not blank / not a missing code),2500,2425,75,0.97
+clean,dim_client,risk_profile,allowed values,2500,2500,0,1.0
+clean,dim_client,client_tier,allowed values,2500,2500,0,1.0
+clean,dim_client,primary_account_type,allowed values,2500,2500,0,1.0
+clean,dim_client,initial_aum,"range [0.01, inf]",2500,2500,0,1.0
+clean,dim_client,client_since,"range [2000-01-01, 2024-12-31]",2500,2500,0,1.0
+clean,dim_date,date,"range [2020-01-01, 2024-12-31]",1827,1827,0,1.0
+clean,dim_date,year,"range [2020, 2024]",1827,1827,0,1.0
+clean,dim_date,quarter,"range [1, 4]",1827,1827,0,1.0
+clean,dim_date,month,"range [1, 12]",1827,1827,0,1.0
+clean,dim_date,month_name,allowed values,1827,1827,0,1.0
+clean,dim_date,week_of_year,"range [1, 53]",1827,1827,0,1.0
+clean,dim_date,day_of_week,allowed values,1827,1827,0,1.0
+clean,dim_security,ticker,"pattern [A-Z]{1,5}",500,500,0,1.0
+clean,dim_security,asset_class,allowed values,500,500,0,1.0
+clean,dim_security,expense_ratio_bps,"range [0, 300]",219,219,0,1.0
+clean,fact_fees,fee_date,"range [2020-01-01, 2024-12-31]",122197,122197,0,1.0
+clean,fact_fees,fee_type,allowed values,122197,122197,0,1.0
+clean,fact_fees,aum_basis,"range [0.01, inf]",122197,122197,0,1.0
+clean,fact_fees,bps_charged,"range [0, 300]",122197,122197,0,1.0
+clean,fact_fees,amount,"range [0, inf]",122197,122197,0,1.0
+clean,fact_portfolio_snapshot,snapshot_date,"range [2020-01-01, 2024-12-31]",129547,129547,0,1.0
+clean,fact_portfolio_snapshot,year,"range [2020, 2024]",129547,129547,0,1.0
+clean,fact_portfolio_snapshot,month,"range [1, 12]",129547,129547,0,1.0
+clean,fact_portfolio_snapshot,aum,"range [0, inf]",129547,129547,0,1.0
+clean,fact_portfolio_snapshot,return_ytd,"range [-1, inf]",129547,129547,0,1.0
+clean,fact_portfolio_snapshot,benchmark_return_ytd,"range [-1, inf]",129547,129547,0,1.0
+clean,fact_portfolio_snapshot,cash_pct,"range [0, 1]",129547,129547,0,1.0
+clean,fact_portfolio_snapshot,account_type,allowed values,129547,129547,0,1.0
+clean,fact_transactions,txn_date,"range [2020-01-01, 2024-12-31]",298572,298572,0,1.0
+clean,fact_transactions,txn_type,allowed values,298572,298572,0,1.0
+clean,fact_transactions,shares,"range [0.0001, inf]",197044,197044,0,1.0
+clean,fact_transactions,price,"range [0.01, inf]",197044,197044,0,1.0
+clean,fact_transactions,amount,"range [0.01, inf]",298572,298572,0,1.0
+clean,fact_transactions,shares,sign: shares > 0 on every Buy/Sell/Dividend,197044,197044,0,1.0
+clean,fact_transactions,amount,sign: amount > 0 on every row,298572,298572,0,1.0
+clean,fact_transactions,security_id/shares/price,blank exactly on cash-flow types,298572,298572,0,1.0
+clean,fact_transactions,amount,amount = shares * price (+-0.01),197044,197044,0,1.0
+clean,fact_fees,amount,amount = aum_basis*bps/10000/12 (+-0.01),122197,122197,0,1.0
+clean,fact_fees,fee_date,fee_date is 1st of month,122197,122197,0,1.0
+clean,fact_portfolio_snapshot,year/month,year/month agree with snapshot_date,129547,129547,0,1.0
+clean,fact_portfolio_snapshot,active_alpha_ytd,alpha = return - benchmark (+-0.00005),129547,129547,0,1.0
+clean,dim_security,sector/expense_ratio_bps,ETF: no sector + has expense ratio; stock: reverse,500,500,0,1.0
+clean,dim_client,client_tier,tier agrees with initial_aum band,2500,2500,0,1.0
+clean,dim_date,derived columns,year/quarter/month/day names agree with date,1827,1827,0,1.0
