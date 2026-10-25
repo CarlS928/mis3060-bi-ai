@@ -190,17 +190,20 @@ def single_table_checks(T):
             add(2, t, "+".join(nk), "near-duplicate (same natural key, different id)",
                 "ERROR" if dd.any() else "INFO", dd.sum(), n, examples(df.loc[dd, pk]) if pk else "", diffs)
 
-    # dim_client: near-duplicates whose last_name is a truncation of another row's
+    # dim_client: near-duplicate pairs whose last names differ by one trailing character
     c = T["dim_client"]
     nk = NATURAL_KEYS["dim_client"]
     g = c.merge(c, on=nk, suffixes=("", "_o"))
-    g = g[(g.client_id != g.client_id_o) & (g.last_name_o.str.len() > g.last_name.str.len())]
-    trunc = g[g.apply(lambda r: r.last_name_o.startswith(r.last_name), axis=1)]
-    if len(trunc):
-        add(2, "dim_client", "last_name", "near-duplicate: last_name truncated copy of another client", "ERROR",
-            len(trunc), len(c), "; ".join(f"{a}->{b} ({x}/{y})" for a, b, x, y in
-                                       trunc[["client_id", "client_id_o", "last_name", "last_name_o"]].head(3).values),
-            "duplicate ids: " + examples(trunc.client_id.astype(int).sort_values(), 30))
+    g = g[to_num(g.client_id) < to_num(g.client_id_o)]
+    short = np.where(g.last_name.str.len() < g.last_name_o.str.len(), g.last_name, g.last_name_o)
+    long_ = np.where(g.last_name.str.len() < g.last_name_o.str.len(), g.last_name_o, g.last_name)
+    one_char = [len(lg) - len(sh) == 1 and lg.startswith(sh) for sh, lg in zip(short, long_)]
+    pairs = g[one_char]
+    if len(pairs):
+        add(2, "dim_client", "last_name", "near-duplicate pair: last_name differs by one trailing character", "ERROR",
+            len(pairs), len(c), "; ".join(f"{a}/{b} ({x}/{y})" for a, b, x, y in
+                                       pairs[["client_id", "client_id_o", "last_name", "last_name_o"]].head(3).values),
+            "higher ids of each pair: " + examples(pairs.client_id_o.astype(int).sort_values(), 30))
     # tier must agree with initial_aum band
     aum = to_num(c.initial_aum)
     band = pd.cut(aum, [0, 500_000, 5_000_000, np.inf], labels=["Retail", "HNW", "UHNW"], right=False).astype(str)

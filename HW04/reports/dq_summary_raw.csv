@@ -28,7 +28,7 @@ raw,1,fact_transactions,shares,blanks (declared nullable),INFO,101597,34.005,,ex
 raw,1,fact_transactions,price,blanks (declared nullable),INFO,101597,34.005,,expected structural nulls; pattern verified in group 2
 raw,1,fact_transactions,txn_id,primary key uniqueness,INFO,0,0.0,,PK unique and non-blank
 raw,2,dim_client,first_name+age+city+state+zip_code+initial_aum+client_since+advisor_id,"near-duplicate (same natural key, different id)",ERROR,25,0.99,"2501, 2502, 2503",columns that differ inside the group: last_name
-raw,2,dim_client,last_name,near-duplicate: last_name truncated copy of another client,ERROR,25,0.99,889->2515 (Pace/Pacen); 1193->2512 (Lee/Leen); 2501->674 (Taylo/Taylor),"duplicate ids: 889, 1193, 2501, 2502, 2503, 2504, 2505, 2506, 2507, 2508, 2509, 2510, 2511, 2513, 2514, 2516, 2517, 2518, 2519, 2520, 2521, 2522, 2523, 2524, 2525"
+raw,2,dim_client,last_name,near-duplicate pair: last_name differs by one trailing character,ERROR,25,0.99,99/2503 (Jacobson/Jacobso); 155/2508 (Cooper/Coope); 560/2519 (Cervantes/Cervante),"higher ids of each pair: 2501, 2502, 2503, 2504, 2505, 2506, 2507, 2508, 2509, 2510, 2511, 2512, 2513, 2514, 2515, 2516, 2517, 2518, 2519, 2520, 2521, 2522, 2523, 2524, 2525"
 raw,2,dim_client,state,state written as full name instead of 2-letter code,ERROR,78,3.089,Pennsylvania (25); Florida (15); New York (14); New Jersey (13); California (5); Illinois (4); Texas (2),
 raw,2,fact_transactions,shares,negative shares (sign rule: direction is in txn_type),ERROR,836,0.28,"272, 812, 815",by type: {'Buy': 836}; |shares|*price matches amount on 836 of 836
 raw,2,fact_transactions,amount,amount != shares * price as stored (signed),ERROR,836,0.28,,every mismatch is a negative-share Buy
