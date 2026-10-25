@@ -16,3 +16,6 @@ venv/
 # OS / editor
 .DS_Store
 Thumbs.db
+
+# HW04 keeps its data in subfolders (data/raw, data/clean, data/audit, reports)
+!HW04/**/*.csv
