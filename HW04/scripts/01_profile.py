@@ -462,8 +462,8 @@ def main():
     order = {"ERROR": 0, "WARN": 1, "INFO": 2}
     summary = summary.sort_values(["check_group", "severity", "table"], key=lambda s: s.map(order) if s.name == "severity" else s)
 
-    profile.to_csv(REPORTS_DIR / f"profile_{args.stage}.csv", index=False)
-    summary.to_csv(REPORTS_DIR / f"dq_summary_{args.stage}.csv", index=False)
+    profile.to_csv(REPORTS_DIR / f"profile_{args.stage}.csv", index=False, lineterminator="\n")
+    summary.to_csv(REPORTS_DIR / f"dq_summary_{args.stage}.csv", index=False, lineterminator="\n")
 
     print(f"\n{len(profile)} columns profiled -> reports/profile_{args.stage}.csv")
     print(f"{len(summary)} findings -> reports/dq_summary_{args.stage}.csv")

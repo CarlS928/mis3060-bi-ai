@@ -1,0 +1,29 @@
+table,decision_id,issue,action,rows_affected,note
+dim_client,D01,near-duplicate clients (ids 2501-2525),quarantine,25,pairs identical on all non-name columns; copies had 0 fact rows
+dim_client,D02,state written as full name,standardize,77,"{'Pennsylvania': 'PA', 'Florida': 'FL', 'New York': 'NY', 'New Jersey': 'NJ', 'California': 'CA', 'Illinois': 'IL', 'Texas': 'TX'}"
+dim_client,D03,blank risk_profile,fill,75,literal 'Unknown'; snapshots use benchmark 3 but that is not proof of 'Balanced'
+fact_transactions,D10,security_id stored as float text,convert,197175,numeric value unchanged; match to dim_security 0% -> 100%
+fact_transactions,D13,orphan client_id,quarantine,200,"200 distinct ids; amount $10,888,495.37; 131 had security_id converted by D10 (quarantine file keeps raw values)"
+fact_transactions,D12,negative shares on Buy,convert,835,sign only; all reconcile to amount within $0.01
+fact_portfolio_snapshot,D17,return_ytd as percent string,convert,300,value/100; alpha identity holds within 0.00005 (2-dp source rounding)
+fact_portfolio_snapshot,D18,return_ytd in scientific notation,standardize,135,numeric value identical
+fact_portfolio_snapshot,D18,active_alpha_ytd in scientific notation,standardize,756,numeric value identical
+fact_transactions,D14,Buy/Sell on non-trading day,flag,40630,date kept; true trade date unknown
+fact_transactions,D15,transaction after inactive client's last snapshot,flag,2410,account closed or snapshot feed stopped early
+fact_portfolio_snapshot,D19,aum at 1000.0 floor,flag,420,value consistent with returns and fees; true balance unknown
+fact_fees,D19,aum_basis at 1000.0 floor,flag,386,fee = 1000*bps/120000 reconciles; left unchanged
+dim_client,D04,zip_code leading zeros,leave as is,232,identifier; keep as text
+dim_advisor,D05,certifications literal 'None',leave as is,6,real category: no certification
+dim_security,D06,sector blank for ETFs / expense_ratio blank for stocks,leave as is,500,structural nulls
+dim_security,D07,duplicate names on different tickers,leave as is,6,different securities
+dim_date,D08,market holidays marked as trading days,leave as is,9,no holiday calendar in source
+dim_benchmark,D09,benchmark 6 never referenced,leave as is,1,valid unused member
+fact_transactions,D11,security_id/shares/price blank on cash flows,leave as is,101597,structural nulls
+fact_transactions,D16,Advisory Fee debits do not reconcile to fact_fees,leave as is,35766,different fee concepts; use fact_fees for revenue
+fact_portfolio_snapshot,D20,extreme YTD returns (<-90% or >100%),leave as is,1475,internally consistent
+fact_portfolio_snapshot,D21,return_ytd exactly 0.0,leave as is,68,alpha identity holds
+fact_portfolio_snapshot,D22,snapshot months with no fee,leave as is,7350,fee waivers possible; cannot invent
+dim_client,D23,tier differs from current AUM tier,leave as is,647,tier is an onboarding attribute
+dim_client,D24,True/False vs 0/1 boolean encodings,leave as is,0,BI type settings in README_clean
+fact_transactions,D25,Dividend amount = shares*price; wide price range per security,leave as is,53864,no dividend-rate or price history to verify
+dim_advisor,D26,book far above aum_target_mm,leave as is,25,target definition unknown

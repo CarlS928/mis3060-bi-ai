@@ -18,7 +18,7 @@ I wrote this log **before** any cleaning code. Each entry is the specification f
 | # | Table.column | Decision | Rows |
 |---|---|---|---:|
 | D01 | dim_client (whole row) | quarantine | 25 |
-| D02 | dim_client.state | standardize | 78 |
+| D02 | dim_client.state | standardize | 78 raw → 77 after D01 |
 | D03 | dim_client.risk_profile | fill "Unknown" | 75 |
 | D04 | dim_client.zip_code | leave as is | 232 |
 | D05 | dim_advisor.certifications | leave as is | 6 |
@@ -28,9 +28,9 @@ I wrote this log **before** any cleaning code. Each entry is the specification f
 | D09 | dim_benchmark.benchmark_id = 6 | leave as is | 1 |
 | D10 | fact_transactions.security_id | convert | 197,175 |
 | D11 | fact_transactions.security_id / shares / price blanks | leave as is | 101,597 |
-| D12 | fact_transactions.shares | convert (sign) | 836 |
+| D12 | fact_transactions.shares | convert (sign) | 836 raw → 835 after D13 |
 | D13 | fact_transactions.client_id | quarantine | 200 |
-| D14 | fact_transactions.txn_date (Buy/Sell on weekends) | flag | 40,649 |
+| D14 | fact_transactions.txn_date (Buy/Sell on weekends) | flag | 40,649 raw → 40,630 after D13 |
 | D15 | fact_transactions.txn_date (after last snapshot) | flag | 2,410 |
 | D16 | fact_transactions Advisory Fee vs fact_fees | leave as is | 35,766 |
 | D17 | fact_portfolio_snapshot.return_ytd (percent strings) | convert | 300 |
@@ -339,3 +339,13 @@ I wrote this log **before** any cleaning code. Each entry is the specification f
 | **Decision** | **Leave as is.** |
 | **Justification** | The target may be new-money, annual, or in different units. No table defines it. |
 | **Risk** | Do not chart "% of target" until the definition is confirmed. |
+
+---
+
+## Post-run note (added after running 02_clean.py)
+
+The audit counts above are on raw data. Because quarantines run first, three repair counts in `data/audit/cleaning_log.csv` are smaller than the audit evidence. I checked each one and none is a discrepancy:
+
+- **D02:** 77 states changed, not 78. Client 2517 (a D01 duplicate of 739) carried "Florida" and was quarantined first.
+- **D12:** 835 shares changed, not 836. One negative-share Buy belonged to an orphan client and was quarantined in D13.
+- **D14:** 40,630 weekend trades flagged, not 40,649. 19 weekend trades were orphan rows.
