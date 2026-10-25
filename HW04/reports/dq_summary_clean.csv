@@ -1,0 +1,97 @@
+stage,check_group,table,column,check,severity,rows_affected,pct_rows,example,detail
+clean,1,fact_fees,aum_basis,suspicious repeated values in continuous column (>=20x),WARN,386,0.316,1000.0 (386),"1 distinct values; possible placeholder, floor or default value"
+clean,1,fact_fees,amount,suspicious repeated values in continuous column (>=20x),WARN,737,0.603,0.75 (92); 0.74 (87); 0.76 (84); 0.73 (81); 0.72 (70); 0.77 (66),"13 distinct values; possible placeholder, floor or default value"
+clean,1,fact_portfolio_snapshot,aum,suspicious repeated values in continuous column (>=20x),WARN,420,0.324,1000.0 (420),"1 distinct values; possible placeholder, floor or default value"
+clean,1,fact_portfolio_snapshot,return_ytd,suspicious repeated values in continuous column (>=20x),WARN,68,0.052,0.0 (68),"1 distinct values; possible placeholder, floor or default value"
+clean,1,dim_advisor,certifications,literal null-like string (default read_csv turns it into NaN),INFO,6,24.0,None,check whether it is a real category before treating it as missing
+clean,1,dim_advisor,advisor_id,primary key uniqueness,INFO,0,0.0,,PK unique and non-blank
+clean,1,dim_benchmark,benchmark_id,primary key uniqueness,INFO,0,0.0,,PK unique and non-blank
+clean,1,dim_client,zip_code,leading zeros (default numeric parsing would drop them),INFO,228,9.12,"03897, 03946, 09118",keep as text
+clean,1,dim_client,client_id,primary key uniqueness,INFO,0,0.0,,PK unique and non-blank
+clean,1,dim_date,date_id,primary key uniqueness,INFO,0,0.0,,PK unique and non-blank
+clean,1,dim_security,sector,blanks (declared nullable),INFO,219,43.8,,expected structural nulls; pattern verified in group 2
+clean,1,dim_security,expense_ratio_bps,blanks (declared nullable),INFO,281,56.2,,expected structural nulls; pattern verified in group 2
+clean,1,dim_security,security_id,primary key uniqueness,INFO,0,0.0,,PK unique and non-blank
+clean,1,fact_fees,fee_id,primary key uniqueness,INFO,0,0.0,,PK unique and non-blank
+clean,1,fact_portfolio_snapshot,snapshot_id,primary key uniqueness,INFO,0,0.0,,PK unique and non-blank
+clean,1,fact_transactions,security_id,blanks (declared nullable),INFO,101528,34.005,,expected structural nulls; pattern verified in group 2
+clean,1,fact_transactions,shares,blanks (declared nullable),INFO,101528,34.005,,expected structural nulls; pattern verified in group 2
+clean,1,fact_transactions,price,blanks (declared nullable),INFO,101528,34.005,,expected structural nulls; pattern verified in group 2
+clean,1,fact_transactions,txn_id,primary key uniqueness,INFO,0,0.0,,PK unique and non-blank
+clean,2,fact_transactions,shares,negative shares (sign rule: direction is in txn_type),ERROR,0,0.0,,by type: {}; |shares|*price matches amount on 0 of 0
+clean,2,fact_portfolio_snapshot,active_alpha_ytd,alpha != return_ytd - benchmark_return_ytd (|diff|>1e-5),WARN,233,0.18,,if percent strings are read as value/100: max residual 0.000050; 0 of 0 percent rows differ only by 2-dp rounding
+clean,2,fact_portfolio_snapshot,return_ytd,YTD return below -90%,WARN,498,0.384,"-0.97695, -0.97664, -0.976571",plausible only for near-depleted accounts; see aum floor
+clean,2,fact_portfolio_snapshot,return_ytd,YTD return above +100%,WARN,977,0.754,"2.872312, 2.946391, 2.885055","mostly recoveries from a $1,000 balance; ratio maths, not a typo"
+clean,2,dim_advisor,(all non-key),exact duplicate rows (ignoring PK),INFO,0,0.0,,
+clean,2,dim_benchmark,(all non-key),exact duplicate rows (ignoring PK),INFO,0,0.0,,
+clean,2,dim_client,(all non-key),exact duplicate rows (ignoring PK),INFO,0,0.0,,
+clean,2,dim_client,first_name+age+city+state+zip_code+initial_aum+client_since+advisor_id,"near-duplicate (same natural key, different id)",INFO,0,0.0,,
+clean,2,dim_client,client_tier,tier contradicts initial_aum band (<500k / 500k-5M / >=5M),INFO,0,0.0,,
+clean,2,dim_client,age/client_since,client would have been a minor at client_since,INFO,0,0.0,,min age at onboarding 18.0
+clean,2,dim_date,(all non-key),exact duplicate rows (ignoring PK),INFO,0,0.0,,
+clean,2,dim_date,date,"near-duplicate (same natural key, different id)",INFO,0,0.0,,
+clean,2,dim_date,year,year contradicts date,INFO,0,0.0,,
+clean,2,dim_date,quarter,quarter contradicts date,INFO,0,0.0,,
+clean,2,dim_date,month,month contradicts date,INFO,0,0.0,,
+clean,2,dim_date,week_of_year,week_of_year contradicts date,INFO,0,0.0,,
+clean,2,dim_date,is_month_end,is_month_end contradicts date,INFO,0,0.0,,
+clean,2,dim_date,is_quarter_end,is_quarter_end contradicts date,INFO,0,0.0,,
+clean,2,dim_date,is_year_end,is_year_end contradicts date,INFO,0,0.0,,
+clean,2,dim_date,month_name,month_name contradicts date,INFO,0,0.0,,
+clean,2,dim_date,day_of_week,day_of_week contradicts date,INFO,0,0.0,,
+clean,2,dim_date,date,calendar gaps,INFO,0,0.0,,2020-01-01 to 2024-12-31
+clean,2,dim_date,is_trading_day,is_trading_day differs from Mon-Fri,INFO,0,0.0,,
+clean,2,dim_date,is_trading_day,"market holidays (Jan 1, Jul 4, Dec 25) marked as trading days",INFO,9,0.493,"2020-01-01, 2020-12-25, 2021-01-01",flag is weekday-only; NYSE holidays are not excluded
+clean,2,dim_security,(all non-key),exact duplicate rows (ignoring PK),INFO,0,0.0,,
+clean,2,dim_security,ticker,"near-duplicate (same natural key, different id)",INFO,0,0.0,,
+clean,2,dim_security,sector/expense_ratio_bps,"null pattern vs is_etf (ETF: no sector, has expense ratio)",INFO,0,0.0,,"219 ETF blank sectors, 281 stock blank expense ratios are structural"
+clean,2,dim_security,name,same security name on different tickers,INFO,6,1.2,"Jones Inc Fund, Davis PLC Fund, Graham Group Inc.","tickers differ; generic issuer names, not duplicates"
+clean,2,fact_fees,(all non-key),exact duplicate rows (ignoring PK),INFO,0,0.0,,
+clean,2,fact_fees,client_id+fee_date+fee_type,"near-duplicate (same natural key, different id)",INFO,0,0.0,,
+clean,2,fact_fees,amount,"amount != round(aum_basis*bps_charged/10000/12, 2)",INFO,0,0.0,,max abs diff 0.0000
+clean,2,fact_fees,fee_date,fee_date not the first of the month,INFO,0,0.0,,
+clean,2,fact_portfolio_snapshot,(all non-key),exact duplicate rows (ignoring PK),INFO,0,0.0,,
+clean,2,fact_portfolio_snapshot,client_id+snapshot_date,"near-duplicate (same natural key, different id)",INFO,0,0.0,,
+clean,2,fact_portfolio_snapshot,year,year contradicts snapshot_date,INFO,0,0.0,,
+clean,2,fact_portfolio_snapshot,month,month contradicts snapshot_date,INFO,0,0.0,,
+clean,2,fact_transactions,(all non-key),exact duplicate rows (ignoring PK),INFO,0,0.0,,
+clean,2,fact_transactions,security_id/shares/price,blank iff cash-flow txn_type,INFO,0,0.0,,101528 structural blanks for Deposit/Withdrawal/Advisory Fee
+clean,2,fact_transactions,amount,amount != |shares| * price (tolerance 0.01),INFO,0,0.0,,
+clean,2,fact_transactions,amount,amount != shares * price as stored (signed),INFO,0,0.0,,every mismatch is a negative-share Buy
+clean,3,dim_client,client_id,dimension rows never referenced by any table,WARN,0,0.0,,
+clean,3,dim_advisor,advisor_id,dimension rows never referenced by any table,INFO,0,0.0,,
+clean,3,dim_benchmark,benchmark_id,dimension rows never referenced by any table,INFO,1,12.5,6,
+clean,3,dim_client,advisor_id,FK -> dim_advisor.advisor_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,dim_security,benchmark_id,FK -> dim_benchmark.benchmark_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,dim_security,security_id,dimension rows never referenced by any table,INFO,0,0.0,,
+clean,3,fact_fees,client_id,FK -> dim_client.client_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,fact_fees,advisor_id,FK -> dim_advisor.advisor_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,fact_fees,fee_date,FK -> dim_date.date: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,fact_portfolio_snapshot,client_id,FK -> dim_client.client_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,fact_portfolio_snapshot,advisor_id,FK -> dim_advisor.advisor_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,fact_portfolio_snapshot,benchmark_id,FK -> dim_benchmark.benchmark_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,fact_portfolio_snapshot,snapshot_date,FK -> dim_date.date: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,fact_transactions,client_id,FK -> dim_client.client_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,fact_transactions,advisor_id,FK -> dim_advisor.advisor_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,3,fact_transactions,security_id,FK -> dim_security.security_id: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 101528
+clean,3,fact_transactions,txn_date,FK -> dim_date.date: orphan keys,INFO,0,0.0,,0 distinct orphan keys; blank FK 0
+clean,4,dim_client,risk_profile,blank risk_profile clients: benchmark used in snapshots,WARN,0,0.0,{},"benchmark 3 is the Balanced benchmark, but it may also be a system default - not proof"
+clean,4,fact_portfolio_snapshot,(client-month),snapshot month with no fee charged,WARN,7350,5.674,,2261 clients affected; fee may be waived or missing
+clean,4,fact_transactions,txn_date,transaction after an inactive client's last snapshot month,WARN,2410,0.807,"1278, 1282, 1285",131 clients; activity on a closed account or a missing snapshot
+clean,4,fact_transactions,txn_date,Buy/Sell dated on a non-trading day (weekend),WARN,40630,13.608,"26, 43, 51",28.4% of trades
+clean,4,dim_advisor,aum_target_mm,advisor latest AUM book vs aum_target_mm,INFO,25,100.0,,book/target ratio median 4.52
+clean,4,dim_client,is_active,is_active disagrees with snapshots reaching 2024-12-01,INFO,0,0.0,,
+clean,4,dim_client,client_tier,tier differs from tier implied by latest snapshot AUM,INFO,647,25.88,,tier is set at onboarding; drift is expected
+clean,4,fact_fees,advisor_id,advisor_id differs from dim_client.advisor_id,INFO,0,0.0,,
+clean,4,fact_fees,fee_date,fact dated before client_since month,INFO,0,0.0,,
+clean,4,fact_fees,aum_basis,fee has no snapshot for the same client-month,INFO,0,0.0,,
+clean,4,fact_fees,aum_basis,aum_basis != snapshot aum (same client-month),INFO,0,0.0,,
+clean,4,fact_portfolio_snapshot,advisor_id,advisor_id differs from dim_client.advisor_id,INFO,0,0.0,,
+clean,4,fact_portfolio_snapshot,snapshot_date,fact dated before client_since month,INFO,0,0.0,,
+clean,4,fact_portfolio_snapshot,account_type,account_type differs from client primary_account_type,INFO,0,0.0,,
+clean,4,fact_portfolio_snapshot,benchmark_id,benchmark inconsistent with client risk_profile,INFO,0,0.0,,"mapping {'Aggressive': '1', 'Balanced': '3', 'Conservative': '8', 'Moderately Aggressive': '1', 'Moderately Conservative': '8', 'Unknown': '3'}"
+clean,4,fact_portfolio_snapshot,benchmark_id,client switches benchmark over time,INFO,0,0.0,,
+clean,4,fact_transactions,advisor_id,advisor_id differs from dim_client.advisor_id,INFO,0,0.0,,
+clean,4,fact_transactions,txn_date,fact dated before client_since month,INFO,0,0.0,,
+clean,4,fact_transactions,txn_date,Dividend/Advisory Fee dated on a weekend,INFO,25802,8.642,,
+clean,4,fact_transactions,amount,Advisory Fee debits vs fact_fees total for same client-month,INFO,30655,100.0,,0 of 30655 client-months match; median ratio 3.11; the two do not describe the same charge
