@@ -1,0 +1,25 @@
+check,value,note
+fees: amount = aum_basis x bps_charged / 10000 / 12,100.00%,
+"fees: aum_basis = snapshot aum, same client-month",100.00%,
+snapshot: active_alpha_ytd = return_ytd - benchmark_return_ytd,100.00%,
+snapshot: distinct benchmark_return_ytd per benchmark-month,1,same value repeated per client
+transactions: amount = shares x price (Buy/Sell/Dividend),100.00%,
+transactions: rows with amount <= 0,0,"direction is in txn_type, not the sign"
+transactions: rows with shares <= 0,0,a Sell is positive shares too
+snapshot: firm AUM on 2024-12-01 (sum across clients),"$12,729,572,079",correct: one month
+snapshot: SUM(aum) across all 60 months,"$566,681,084,542",45x the real AUM: meaningless
+snapshot: 2024 average monthly firm AUM,"$11,288,320,315","average over months, sum over clients"
+fees: SUM(aum_basis) in 2024,"$128,385,303,527",same trap: a balance summed over months
+fees: SUM(amount) via months = via clients = total,"$204,675,583.12","months 204,675,583.12 / clients 204,675,583.12"
+transactions: net new money = Deposit - Withdrawal,"$327,439,027",
+transactions: SUM(amount) over all types,"$16,145,257,160","mixes inflows, outflows, trades and fees: meaningless"
+fees: simple AVERAGE(bps_charged),75.99,
+fees: effective bps = SUM(amount) x 12 x 10000 / SUM(aum_basis),45.61,AUM-weighted
+"snapshot: simple AVERAGE(return_ytd), 2024-12-01",33.49%,
+"snapshot: AUM-weighted return_ytd, 2024-12-01",20.00%,
+"snapshot: SUM(return_ytd), 2024-12-01","77,866%",meaningless
+"snapshot: client 1, 2024: SUM of 12 monthly return_ytd",123.41%,vs latest YTD value 23.60%
+"snapshot: simple AVERAGE(cash_pct), 2024-12-01",4.42%,
+"snapshot: AUM-weighted cash_pct, 2024-12-01",4.41%,
+"transactions: simple AVERAGE(price), Buy rows",$255.10,
+"transactions: share-weighted price, Buy rows",$255.28,

@@ -1,0 +1,9 @@
+table,columns,declared_grain,rows,distinct,duplicate_rows,unique
+fact_fees,client_id + fee_date,True,122197,122197,0,True
+fact_fees,client_id + fee_date + fee_type,False,122197,122197,0,True
+fact_portfolio_snapshot,client_id + snapshot_date,True,129547,129547,0,True
+fact_portfolio_snapshot,client_id + year + month,False,129547,129547,0,True
+fact_transactions,txn_id,True,298572,298572,0,True
+fact_transactions,client_id + txn_date,False,298572,285768,12804,False
+fact_transactions,client_id + txn_date + txn_type,False,298572,296069,2503,False
+fact_transactions,client_id + txn_date + txn_type + security_id,False,298572,297950,622,False

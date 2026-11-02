@@ -1,0 +1,4 @@
+table,column,example,match_dim_date_date,match_dim_date_date_id
+fact_fees,fee_date,2020-01-01,1.0,0.0
+fact_portfolio_snapshot,snapshot_date,2020-01-01,1.0,0.0
+fact_transactions,txn_date,2023-12-16,1.0,0.0
