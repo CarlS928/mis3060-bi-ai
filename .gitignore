@@ -22,3 +22,6 @@ Thumbs.db
 
 # HW05 writes its key, grain and measure checks to reports/
 !HW05/**/*.csv
+
+# HW06 writes its reconciliation and Part C/D evidence to reports/
+!HW06/**/*.csv
