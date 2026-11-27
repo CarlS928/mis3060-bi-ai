@@ -2,6 +2,8 @@
 
 The model side is already done in the open ICE12 file. Every measure below exists in `_Measures` and has been tested. This guide places the visuals.
 
+> **Note:** this guide records the Page 1 settings as first built. The page was generated from these settings by `scripts/build_page1.py`, then changed after the Part E critique: dynamic waterfall title and bar-chart subtitles, card reference labels, and a one-decimal region title. See `claude/design_critique.md` and `dashboard/hw07_measures_partE.dax` for the final state.
+
 ## 0. Before you start
 
 1. **File → Save as → `HW07/dashboard/hw07.pbix`.** From then on you work in hw07.pbix, and ICE12.pbix keeps its saved state.

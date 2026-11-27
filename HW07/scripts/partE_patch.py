@@ -91,6 +91,17 @@ def patch(v, done):
     elif vt == "tableEx":
         vis.setdefault("objects", {})["total"] = props(totals=lit(False))
         done.append("table: Total row off")
+    alt_fx(v, done)
+
+
+def alt_fx(v, done):
+    """The two visuals that had static alt text get fx alt text bound to a measure."""
+    vt = v["visual"]["visualType"]
+    measure = {"textbox": "Alt Caveat", "actionButton": "Alt Back Button"}.get(vt)
+    if measure:
+        vco = v["visual"].setdefault("visualContainerObjects", {})
+        vco["general"] = props(altText=mexpr(measure))
+        done.append(f"{vt}: alt text -> fx [{measure}]")
 
 
 def main(path):

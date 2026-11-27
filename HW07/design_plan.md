@@ -85,7 +85,7 @@ RETURN _tier & " clients · " & _year & " · " & _region
 | **Slicers** | `dim_date[year]`: dropdown, single select, saved on **2024**. `dim_client[risk_profile]`: dropdown, multi-select, saved on All. Both filter every visual on Page 1 and carry to Page 2 through Keep all filters |
 | **Edited interactions** | Clicking a bar in the tier chart (9) or the region chart (10) **filters** (not highlights) the other bar chart, the waterfall (8) and the cards (4–7). Highlight on a stacked bar shows a faint full bar behind the selection, which is hard to read when the flows segment is this small. All other interactions keep the default. Every edit will be listed in the Part D filter audit |
 | **Drill-through** | Page 2 is a drill-through page on `dim_client[client_tier]` with **Keep all filters = On**, so the year, the risk profile and any region selection carry over. Path: right-click a tier bar on visual 9 → Drill through → Segment Detail. The back button returns to Page 1. Optional: also add `dim_advisor[region]` to the drill-through well, so a right-click on the region chart works too. Page 2 is hidden from the page tabs, because it only makes sense with a tier selected |
-| **Tooltips** | Visuals 9 and 10: Organic Growth Rate, Ending AUM LY, Ending AUM and flow share. Visual 8: Ending AUM LY and Ending AUM. All are default tooltips with extra fields; no report-page tooltip is needed |
+| **Tooltips** | Visuals 9 and 10: AUM Change, Flow Share of Growth and Organic Growth Rate (AUM Change is also the sort key). Visual 8: Ending AUM LY and Ending AUM. All are default tooltips with extra fields; no report-page tooltip is needed |
 | **Filters** | No hidden page-level or report-level filters. The only visual-level filter is Top N = 10 on the Page 2 table |
 
 ## 5. Prototype with Claude
@@ -245,7 +245,9 @@ VAR _scope =
 | Title card (visual 1) | Card, Data = `Title Growth Drivers`, category label off, 22 pt | 2024 AUM grew $2.08bn (+19.6%): 96% from markets, 4% from net new money |
 | Title card alt text | Format → General → Alt text → fx → `Alt Title` (= `[Title Growth Drivers]`) | same sentence, so screen readers get the headline |
 | Tier bar chart title | Format → General → Title → Text → fx → `Title Tier Split` | UHNW drove 76% of 2024 growth; Retail got the most from new money (52% of its growth) |
-| Region bar chart title | Format → General → Title → Text → fx → `Title Region Split` | Northeast led with 35% of 2024 growth; new money was only 3%–4% of growth in every region |
+| Region bar chart title | Format → General → Title → Text → fx → `Title Region Split` | Northeast led with 35% of 2024 growth; new money was only 2.7%–4.4% of growth in every region (one decimal since Part E; it read "3%–4%" before) |
+| Waterfall title (added in Part E) | Format → General → Title → Text → fx → `Title Bridge` | Markets added $2.01bn; net new money added $78M |
+| Bar chart subtitles (added in Part E) | Format → General → Title → Subtitle → fx → `Subtitle Tier Split` / `Subtitle Region Split` | Net new money share of growth: UHNW 1% · HNW 6% · Retail 52% · Right-click a tier to drill through |
 
 The two bar-chart titles reuse the lessons from the title draft, so their DAX had the guards from the start. Each falls back to a plain label ("Net flows vs. market change by client tier") when no single year is selected or when AUM did not grow, because "share of growth" is then undefined. The full DAX is in `dashboard/hw07_measures.dax`.
 

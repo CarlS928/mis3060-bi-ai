@@ -91,3 +91,15 @@ MEASURE _Measures[Alt Card Organic Growth] =
             & SELECTEDVALUE ( dim_date[year], "the period" ) & ", " & [OGR Basis] & "."
     )
 MEASURE _Measures[Alt Seg Subtitle] = "Page subtitle: " & [Segment Subtitle] & "."
+MEASURE _Measures[Alt Caveat] =
+    VAR _year = SELECTEDVALUE ( dim_date[year] )
+    RETURN
+        "Note explaining Market Change: total AUM change minus net flows. It includes investment performance and fees, "
+            & "dividends and other cash effects, so it is not pure market return. In 2021 to 2023 it also includes AUM "
+            & "from clients who joined or left without a recorded deposit or withdrawal"
+            & SWITCH ( TRUE (),
+                _year IN { 2021, 2022, 2023 }, ", which affects the selected year, " & _year,
+                _year = 2024, "; 2024, the selected year, had no such clients",
+                "" )
+            & "."
+MEASURE _Measures[Alt Back Button] = "Back button: returns to the Growth Drivers page from " & [Segment Subtitle] & "."
