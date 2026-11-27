@@ -25,3 +25,6 @@ Thumbs.db
 
 # HW06 writes its reconciliation and Part C/D evidence to reports/
 !HW06/**/*.csv
+
+# HW07 writes the growth extract to data/ and its reconciliation, extract check and filter audit to reports/
+!HW07/**/*.csv

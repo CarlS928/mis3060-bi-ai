@@ -1,0 +1,66 @@
+MEASURE _Measures[AUM-Weighted Alpha] =
+    VAR LastSnapshot =
+        LASTNONBLANK ( dim_date[date], CALCULATE ( COUNTROWS ( fact_portfolio_snapshot ) ) )
+    RETURN
+        CALCULATE (
+            DIVIDE (
+                SUMX ( fact_portfolio_snapshot, fact_portfolio_snapshot[aum] * fact_portfolio_snapshot[active_alpha_ytd] ),
+                SUM ( fact_portfolio_snapshot[aum] )
+            ),
+            LastSnapshot,
+            fact_portfolio_snapshot[is_return_suspect] = 0,
+            NOT ISBLANK ( fact_portfolio_snapshot[active_alpha_ytd] )
+        )
+MEASURE _Measures[Segment Subtitle] =
+    VAR _tier = IF ( HASONEVALUE ( dim_client[client_tier] ), VALUES ( dim_client[client_tier] ) & " clients", "All tiers" )
+    VAR _year = SELECTEDVALUE ( dim_date[year], "all years" )
+    VAR _region =
+        IF ( ISFILTERED ( dim_advisor[region] ),
+            CONCATENATEX ( VALUES ( dim_advisor[region] ), dim_advisor[region], ", ", dim_advisor[region], ASC ),
+            "all regions" )
+    VAR _risk =
+        IF ( ISFILTERED ( dim_client[risk_profile] ),
+            CONCATENATEX ( VALUES ( dim_client[risk_profile] ), dim_client[risk_profile], ", ", dim_client[risk_profile], ASC ),
+            "all risk profiles" )
+    RETURN _tier & " · " & _year & " · " & _region & " · " & _risk
+MEASURE _Measures[Alpha Font Color] =
+    VAR _a = [AUM-Weighted Alpha]
+    RETURN
+        SWITCH ( TRUE (),
+            ISBLANK ( _a ), "#555555",
+            _a >= 0.02, "#1B7F3B",
+            _a <= -0.02, "#C0504D",
+            "#222222" )
+MEASURE _Measures[Alt Seg Subtitle] = "Page subtitle: " & [Segment Subtitle] & "."
+MEASURE _Measures[Alt Seg Ending AUM] =
+    "Ending AUM card: " & FORMAT ( [Ending AUM] / 1e9, "$#,0.00" ) & "bn for " & [Segment Subtitle] & "."
+MEASURE _Measures[Alt Seg Clients] =
+    "Ending clients card: " & FORMAT ( [Ending Clients], "#,0" ) & " clients at the last snapshot."
+MEASURE _Measures[Alt Seg Avg AUM] =
+    "Average AUM per client card: " & FORMAT ( [Avg AUM per Client] / 1e6, "$#,0.00" ) & "M."
+MEASURE _Measures[Alt Seg Fee Yield] =
+    "Fee yield card: " & FORMAT ( [Fee Yield (bps)], "0.0" ) & " basis points, annualised fees as a share of AUM."
+MEASURE _Measures[Alt Seg Alpha] =
+    IF ( ISBLANK ( [AUM-Weighted Alpha] ),
+        "AUM-weighted alpha card: blank, no reliable returns at the last snapshot.",
+        "AUM-weighted alpha card: " & FORMAT ( [AUM-Weighted Alpha], "+0.00%;-0.00%" )
+            & " year-to-date vs. benchmark, signal " & [Alpha Signal] & "." )
+MEASURE _Measures[Alt Seg Trend] =
+    VAR _jan = CALCULATE ( [Ending AUM], dim_date[month] = 1 )
+    VAR _dec = CALCULATE ( [Ending AUM], dim_date[month] = 12 )
+    VAR _decLY = CALCULATE ( [Ending AUM LY], dim_date[month] = 12 )
+    RETURN
+        "Line chart of monthly ending AUM for " & [Segment Subtitle] & ", in $ millions. This year runs from "
+            & FORMAT ( _jan / 1e6, "$#,0" ) & "M in January to " & FORMAT ( _dec / 1e6, "$#,0" )
+            & "M in December; the dashed prior-year line ends at " & FORMAT ( _decLY / 1e6, "$#,0" ) & "M."
+MEASURE _Measures[Alt Seg Top10] =
+    VAR _top =
+        TOPN ( 10,
+            FILTER ( SUMMARIZE ( dim_client, dim_client[client_id], dim_client[first_name], dim_client[last_name] ),
+                NOT ISBLANK ( [Ending AUM] ) ),
+            [Ending AUM], DESC )
+    RETURN
+        "Table of the top 10 clients by ending AUM for " & [Segment Subtitle] & ": "
+            & CONCATENATEX ( _top,
+                dim_client[first_name] & " " & dim_client[last_name] & " " & FORMAT ( [Ending AUM], "$#,0" ),
+                "; ", [Ending AUM], DESC ) & "."

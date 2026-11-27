@@ -1,0 +1,37 @@
+page,level,visual,item,detail,active
+Growth Drivers,visual,barChart (title = [Title Tier Split]),dim_client[client_tier],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Tier Split]),_Measures[AUM Change],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Tier Split]),_Measures[Flow Share of Growth],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Tier Split]),_Measures[Organic Growth Rate],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Tier Split]),_Measures[Net Flows],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Tier Split]),_Measures[Market Change],inactive (no condition),False
+Growth Drivers,visual,cardVisual (Ending AUM),_Measures[Ending AUM],inactive (no condition),False
+Growth Drivers,visual,waterfallChart (title = [Title Bridge]),Bridge[Step],inactive (no condition),False
+Growth Drivers,visual,waterfallChart (title = [Title Bridge]),_Measures[Ending AUM LY],inactive (no condition),False
+Growth Drivers,visual,waterfallChart (title = [Title Bridge]),_Measures[Ending AUM],inactive (no condition),False
+Growth Drivers,visual,waterfallChart (title = [Title Bridge]),_Measures[Bridge Value],inactive (no condition),False
+Growth Drivers,slicer,slicer (year),dim_date.year,saved selection: 2024L,True
+Growth Drivers,slicer,slicer (risk_profile),dim_client.risk_profile,no selection (All),False
+Growth Drivers,visual,barChart (title = [Title Region Split]),dim_advisor[region],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Region Split]),_Measures[AUM Change],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Region Split]),_Measures[Flow Share of Growth],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Region Split]),_Measures[Organic Growth Rate],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Region Split]),_Measures[Net Flows],inactive (no condition),False
+Growth Drivers,visual,barChart (title = [Title Region Split]),_Measures[Market Change],inactive (no condition),False
+Growth Drivers,interaction,barChart (title = [Title Tier Split]) -> cardVisual (Title Growth Drivers),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Tier Split]) -> cardVisual (Ending AUM),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Tier Split]) -> cardVisual (Net Flows),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Tier Split]) -> cardVisual (Market Change),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Tier Split]) -> cardVisual (Organic Growth Rate),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Tier Split]) -> waterfallChart (title = [Title Bridge]),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Tier Split]) -> barChart (title = [Title Region Split]),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Region Split]) -> cardVisual (Title Growth Drivers),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Region Split]) -> cardVisual (Ending AUM),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Region Split]) -> cardVisual (Net Flows),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Region Split]) -> cardVisual (Market Change),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Region Split]) -> cardVisual (Organic Growth Rate),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Region Split]) -> waterfallChart (title = [Title Bridge]),,DataFilter,True
+Growth Drivers,interaction,barChart (title = [Title Region Split]) -> barChart (title = [Title Tier Split]),,DataFilter,True
+Segment Detail,drill-through,,dim_client[client_tier],"page binding, filter context = Default",True
+Segment Detail,page (Drillthrough),,dim_client[client_tier],'UHNW',True
+Segment Detail,visual,tableEx (Top 10 clients by ending AUM),dim_client[client_id],Top 10 by [Ending AUM],True

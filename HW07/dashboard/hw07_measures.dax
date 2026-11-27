@@ -1,0 +1,145 @@
+MEASURE _Measures[Market Change] =
+    VAR _ly = [Ending AUM LY]
+    RETURN IF ( NOT ISBLANK ( _ly ), ( [Ending AUM] - _ly ) - [Net Flows] )
+MEASURE _Measures[AUM Change] =
+    VAR _ly = [Ending AUM LY]
+    RETURN IF ( NOT ISBLANK ( _ly ), [Ending AUM] - _ly )
+MEASURE _Measures[Flow Share of Growth] =
+    VAR _chg = [AUM Change]
+    RETURN IF ( _chg > 0, DIVIDE ( [Net Flows], _chg ) )
+MEASURE _Measures[Market Share of Growth] =
+    VAR _chg = [AUM Change]
+    RETURN IF ( _chg > 0, DIVIDE ( [Market Change], _chg ) )
+MEASURE _Measures[Bridge Value] =
+    SWITCH (
+        SELECTEDVALUE ( Bridge[Step] ),
+        "Ending AUM LY", [Ending AUM LY],
+        "Net Flows", [Net Flows],
+        "Market Change", [Market Change]
+    )
+MEASURE _Measures[Title Growth Drivers] =
+    VAR _year = SELECTEDVALUE ( dim_date[year] )
+    VAR _chg = [AUM Change]
+    VAR _mkt = [Market Change]
+    VAR _flow = [Net Flows]
+    VAR _yoy = FORMAT ( [AUM YoY %], "+0.0%;-0.0%" )
+    VAR _chgTxt = IF ( ABS ( _chg ) >= 1e9, FORMAT ( ABS ( _chg ) / 1e9, "$#,0.00" ) & "bn", FORMAT ( ABS ( _chg ) / 1e6, "$#,0" ) & "M" )
+    VAR _mktTxt = IF ( ABS ( _mkt ) >= 1e9, FORMAT ( _mkt / 1e9, "+$#,0.00;-$#,0.00" ) & "bn", FORMAT ( _mkt / 1e6, "+$#,0;-$#,0" ) & "M" )
+    VAR _flowTxt = IF ( ABS ( _flow ) >= 1e9, FORMAT ( _flow / 1e9, "+$#,0.00;-$#,0.00" ) & "bn", FORMAT ( _flow / 1e6, "+$#,0;-$#,0" ) & "M" )
+    -- Name any segment the numbers are filtered to (bar click, drill, risk slicer), so a filtered
+    -- title can never be read as the firm total
+    VAR _scope =
+        IF ( ISFILTERED ( dim_client[client_tier] ),
+            CONCATENATEX ( VALUES ( dim_client[client_tier] ), dim_client[client_tier], ", " ) & " " )
+        & IF ( ISFILTERED ( dim_advisor[region] ),
+            CONCATENATEX ( VALUES ( dim_advisor[region] ), dim_advisor[region], ", " ) & " " )
+        & IF ( ISFILTERED ( dim_client[risk_profile] ),
+            "(" & CONCATENATEX ( VALUES ( dim_client[risk_profile] ), dim_client[risk_profile], ", " ) & ") " )
+    RETURN
+        SWITCH (
+            TRUE (),
+            ISBLANK ( _year ), "Select one year to see where AUM growth came from",
+            ISBLANK ( _chg ), _year & " is the first year of data: there is no prior year to compare",
+            _chg > 0 && _mkt >= 0 && _flow >= 0,
+                _year & " " & _scope & "AUM grew " & _chgTxt & " (" & _yoy & "): "
+                    & FORMAT ( DIVIDE ( _mkt, _chg ), "0%" ) & " from markets, "
+                    & FORMAT ( DIVIDE ( _flow, _chg ), "0%" ) & " from net new money",
+            _year & " " & _scope & "AUM " & IF ( _chg >= 0, "rose ", "fell " ) & _chgTxt & " (" & _yoy & "): market change "
+                & _mktTxt & ", net new money " & _flowTxt
+        )
+MEASURE _Measures[Title Tier Split] =
+    VAR _year = SELECTEDVALUE ( dim_date[year] )
+    VAR _total = [AUM Change]
+    VAR _tiers = FILTER ( VALUES ( dim_client[client_tier] ), NOT ISBLANK ( [AUM Change] ) )
+    VAR _top = MAXX ( TOPN ( 1, _tiers, [AUM Change], DESC ), dim_client[client_tier] )
+    VAR _topShare = DIVIDE ( CALCULATE ( [AUM Change], dim_client[client_tier] = _top ), _total )
+    VAR _flowTier = MAXX ( TOPN ( 1, _tiers, [Flow Share of Growth], DESC ), dim_client[client_tier] )
+    VAR _flowShare = CALCULATE ( [Flow Share of Growth], dim_client[client_tier] = _flowTier )
+    RETURN
+        IF (
+            ISBLANK ( _year ) || NOT ( _total > 0 ),
+            "Net flows vs. market change by client tier",
+            _top & " drove " & FORMAT ( _topShare, "0%" ) & " of " & _year & " growth; "
+                & _flowTier & " got the most from new money (" & FORMAT ( _flowShare, "0%" ) & " of its growth)"
+        )
+MEASURE _Measures[Title Region Split] =
+    VAR _year = SELECTEDVALUE ( dim_date[year] )
+    VAR _total = [AUM Change]
+    VAR _regions = FILTER ( VALUES ( dim_advisor[region] ), NOT ISBLANK ( [AUM Change] ) )
+    VAR _top = MAXX ( TOPN ( 1, _regions, [AUM Change], DESC ), dim_advisor[region] )
+    VAR _topShare = DIVIDE ( CALCULATE ( [AUM Change], dim_advisor[region] = _top ), _total )
+    VAR _minFlow = MINX ( _regions, [Flow Share of Growth] )
+    VAR _maxFlow = MAXX ( _regions, [Flow Share of Growth] )
+    RETURN
+        IF (
+            ISBLANK ( _year ) || NOT ( _total > 0 ),
+            "Net flows vs. market change by region",
+            _top & " led with " & FORMAT ( _topShare, "0%" ) & " of " & _year
+                & " growth; new money was only " & FORMAT ( _minFlow, "0%" ) & "–" & FORMAT ( _maxFlow, "0%" )
+                & " of growth in every region"
+        )
+MEASURE _Measures[Alt Title] = [Title Growth Drivers]
+MEASURE _Measures[Alt Waterfall] =
+    VAR _year = SELECTEDVALUE ( dim_date[year], "the selected years" )
+    RETURN
+        IF ( ISBLANK ( [Ending AUM LY] ),
+            "Waterfall chart of the AUM bridge for " & _year & ": no prior year to bridge from, so only net flows of "
+                & FORMAT ( [Net Flows] / 1e6, "+$#,0;-$#,0" ) & "M are shown.",
+        "Waterfall chart of the AUM bridge for " & _year & ", in $ millions: ending AUM last year "
+            & FORMAT ( [Ending AUM LY] / 1e6, "$#,0" ) & "M, net flows " & FORMAT ( [Net Flows] / 1e6, "+$#,0;-$#,0" )
+            & "M, market change " & FORMAT ( [Market Change] / 1e6, "+$#,0;-$#,0" ) & "M, total ending AUM "
+            & FORMAT ( [Ending AUM] / 1e6, "$#,0" ) & "M." )
+MEASURE _Measures[Alt Tier Split] =
+    VAR _year = SELECTEDVALUE ( dim_date[year], "the selected years" )
+    RETURN
+        IF ( ISBLANK ( [AUM Change] ),
+            "Stacked bar chart of AUM growth by client tier for " & _year & ": blank, because there is no prior year to compare.",
+        "Stacked bar chart of " & _year & " AUM growth by client tier, in $ millions, largest first. "
+            & CONCATENATEX (
+                FILTER ( VALUES ( dim_client[client_tier] ), NOT ISBLANK ( [AUM Change] ) ),
+                dim_client[client_tier] & ": net flows " & FORMAT ( [Net Flows] / 1e6, "$#,0;-$#,0" )
+                    & "M, market change " & FORMAT ( [Market Change] / 1e6, "$#,0;-$#,0" ) & "M",
+                "; ", [AUM Change], DESC
+            ) & "." )
+MEASURE _Measures[Alt Region Split] =
+    VAR _year = SELECTEDVALUE ( dim_date[year], "the selected years" )
+    RETURN
+        IF ( ISBLANK ( [AUM Change] ),
+            "Stacked bar chart of AUM growth by region for " & _year & ": blank, because there is no prior year to compare.",
+        "Stacked bar chart of " & _year & " AUM growth by region, in $ millions, largest first. "
+            & CONCATENATEX (
+                FILTER ( VALUES ( dim_advisor[region] ), NOT ISBLANK ( [AUM Change] ) ),
+                dim_advisor[region] & ": net flows " & FORMAT ( [Net Flows] / 1e6, "$#,0;-$#,0" )
+                    & "M, market change " & FORMAT ( [Market Change] / 1e6, "$#,0;-$#,0" ) & "M",
+                "; ", [AUM Change], DESC
+            ) & "." )
+MEASURE _Measures[Alt Card Ending AUM] =
+    "Ending AUM card: " & FORMAT ( [Ending AUM] / 1e9, "$#,0.00" ) & "bn at the end of "
+        & SELECTEDVALUE ( dim_date[year], "the period" )
+        & IF ( NOT ISBLANK ( [AUM YoY %] ), ", " & FORMAT ( [AUM YoY %], "+0.0%;-0.0%" ) & " vs. prior year" ) & "."
+MEASURE _Measures[Alt Card Net Flows] =
+    "Net flows card: " & FORMAT ( [Net Flows] / 1e6, "$#,0.00;-$#,0.00" ) & "M of deposits minus withdrawals in "
+        & SELECTEDVALUE ( dim_date[year], "the period" ) & "."
+MEASURE _Measures[Alt Card Market Change] =
+    IF (
+        ISBLANK ( [Market Change] ),
+        "Market change card: blank, because there is no prior year to compare.",
+        "Market change card: " & FORMAT ( [Market Change] / 1e9, "$#,0.00;-$#,0.00" ) & "bn in "
+            & SELECTEDVALUE ( dim_date[year], "the period" ) & ", the AUM change not explained by net flows."
+    )
+MEASURE _Measures[Alt Card Organic Growth] =
+    IF (
+        ISBLANK ( [Organic Growth Rate] ),
+        "Organic growth rate card: blank, because there is no prior year to compare.",
+        "Organic growth rate card: " & FORMAT ( [Organic Growth Rate], "0.00%;-0.00%" ) & " in "
+            & SELECTEDVALUE ( dim_date[year], "the period" ) & ", net flows as a share of last year's ending AUM."
+    )
+MEASURE _Measures[Alt Slicer Year] =
+    "Year slicer. Selected: " & CONCATENATEX ( VALUES ( dim_date[year] ), dim_date[year], ", ", dim_date[year], ASC ) & "."
+MEASURE _Measures[Alt Slicer Risk] =
+    "Risk profile slicer. Selected: "
+        & IF (
+            ISFILTERED ( dim_client[risk_profile] ),
+            CONCATENATEX ( VALUES ( dim_client[risk_profile] ), dim_client[risk_profile], ", ", dim_client[risk_profile], ASC ),
+            "all risk profiles"
+        ) & "."
