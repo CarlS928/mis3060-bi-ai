@@ -28,3 +28,6 @@ Thumbs.db
 
 # HW07 writes the growth extract to data/ and its reconciliation, extract check and filter audit to reports/
 !HW07/**/*.csv
+
+# Submission zips (too big for GitHub; keep locally)
+*.zip
