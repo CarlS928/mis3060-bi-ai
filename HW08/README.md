@@ -17,6 +17,24 @@ The app rebuilds my Assignment 7 Power BI report (*Where did 2024 growth come fr
 | **E** Deployment & README | **Deployed and public**: all four pages load with no errors in a signed-out browser | below |
 | **F** AI use | Done: 5 prompts logged with the errors checks caught; 8 review findings (4 fixed, 4 won't fix); audited summary on the About page (21 of 21 numbers verified) | [claude/](claude/) |
 
+## Submission checklist
+
+Checked against the files on GitHub (`origin/main`) and the live app on 7 Dec 2026.
+
+| Item | Status | Where |
+|---|---|---|
+| App URL in Brightspace **and** at the top of this README (public, loads in incognito) | ✅ URL above. The app was checked in a fresh, signed-out browser: 4 of 4 pages load, 0 errors. *Paste it in Brightspace with the folder URL* | https://mis3060-bi-ai-hw08app.streamlit.app/ · https://github.com/CarlS928/mis3060-bi-ai/tree/main/HW08 |
+| `spec.md` | ✅ Users and questions, Power BI → Streamlit map, data plan, shared state | [spec.md](spec.md) |
+| `design/`: Assignment 7 page screenshots, Power BI → Streamlit map, one side-by-side image | ✅ | [Page 1](design/powerbi_page1_growth_drivers.png), [Page 2](design/powerbi_page2_segment_detail.png), [map](design/powerbi_to_streamlit_map.md), [side by side](design/side_by_side_growth.png) |
+| `streamlit_app.py` · `app_pages/` | ✅ Entry point with `@st.cache_data`, shared sidebar filters (`key=`), `st.navigation`; 3 pages + About | [streamlit_app.py](streamlit_app.py), [app_pages/](app_pages/) |
+| `wildcat/data.py` · `wildcat/metrics.py` | ✅ No Streamlit code in `metrics.py`; one-line docstring on every function | [data.py](wildcat/data.py), [metrics.py](wildcat/metrics.py) |
+| `.streamlit/config.toml` (also at the repo root) | ✅ Both copies identical | [HW08/.streamlit/config.toml](.streamlit/config.toml), [root copy](../.streamlit/config.toml) |
+| `requirements.txt` · `.gitignore` | ✅ `streamlit>=1.65`, `pandas>=2.2`, `plotly>=5.20` (tested minimums); `.venv/` ignored | [requirements.txt](requirements.txt), [.gitignore](.gitignore) |
+| `data/wildcat/*.csv` | ✅ The six Clean CSVs, largest 16.9 MB | [data/wildcat/](data/wildcat/) |
+| `tests/test_metrics.py` (≥ 5 tests, all pass) · `conftest.py` | ✅ 35 tests pass, incl. the trap and first-year tests; `conftest.py` is empty | [tests/test_metrics.py](tests/test_metrics.py), [conftest.py](conftest.py) |
+| `screenshots/` (each page) | ✅ 4 pages, 2024 defaults | [screenshots/](screenshots/) |
+| `README.md` · `claude/ai_use_log.md` | ✅ 5 prompts with the errors caught; 8 review findings with fix / won't fix | this file, [claude/ai_use_log.md](claude/ai_use_log.md) |
+
 ## Pages
 
 | Page | Question it answers | Assignment 7 page it replaces or extends |
