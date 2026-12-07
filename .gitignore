@@ -31,3 +31,6 @@ Thumbs.db
 
 # Submission zips (too big for GitHub; keep locally)
 *.zip
+
+# HW08 commits the six Clean CSVs the Streamlit app reads (data/wildcat/)
+!HW08/**/*.csv
