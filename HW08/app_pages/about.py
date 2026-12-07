@@ -1,5 +1,7 @@
 """About: KPI definitions, data limitations and the audited AI-assisted summary."""
 
+from pathlib import Path
+
 import streamlit as st
 
 from wildcat import ui
@@ -58,6 +60,20 @@ st.markdown("""
 - **Region is the advisor's region**, taken from the fact tables' own advisor, as in the Power BI model.
 """)
 
-st.header("Summary for the managing director")
-st.info("The audited, AI-assisted summary and its audit table are added in Part F.",
-        icon=":material/pending:")
+st.header("2024 summary for the managing director")
+
+# Static text from claude/md_summary.md (no live AI calls). The audit table in the
+# same file traces each number to a metric function and a test or reconciliation row.
+SUMMARY = Path(__file__).resolve().parent.parent / "claude" / "md_summary.md"
+sections = SUMMARY.read_text(encoding="utf-8").split("\n## ")
+summary = next(s for s in sections if s.startswith("Summary")).split("\n", 1)[1]
+audit = next(s for s in sections if s.startswith("Audit table")).split("\n", 1)[1]
+
+st.badge("AI-assisted · audited", icon=":material/verified:", color="blue")
+st.markdown(summary.strip())
+st.caption("Drafted by Claude from my verified 2024 values, then audited and edited. Every number is "
+           "recomputed from `wildcat/metrics.py` by `claude/audit_summary.py`. All values are for "
+           "2024, all tiers and regions, regardless of the sidebar filters.")
+with st.expander("Audit table: each number → metric function → test or reconciliation row",
+                 expanded=True):
+    st.markdown(audit.strip())

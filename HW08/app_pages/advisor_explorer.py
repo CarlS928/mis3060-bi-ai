@@ -144,7 +144,10 @@ with left:
 with right:
     snaps = ui.apply_shared_filters(st.session_state["clients"])
     snaps = snaps[(snaps["advisor_id"] == pick["advisor_id"]) & snaps["year"].isin([year - 1, year])]
-    top10 = data.client_year_summary(snaps, year).head(10)
+    # Only clients still on the book at year end: a departed client's last
+    # balance is not part of Ending AUM, so it cannot be a share of it.
+    summary = data.client_year_summary(snaps, year)
+    top10 = summary[summary["active_at_year_end"]].head(10)
     share = top10["ending_aum"].sum() / g["ending_aum"]
     st.markdown(f"**{name}'s top 10 clients hold {share:.0%} of the book**")
     st.dataframe(
@@ -164,4 +167,5 @@ with right:
             "alpha_signal": "Alpha signal",
         },
     )
-    st.caption("Alpha is blank when the client's last return of the year is flagged as suspect.")
+    st.caption("Clients on the book at year end. Alpha is blank when the client's last return of "
+               "the year is flagged as suspect.")

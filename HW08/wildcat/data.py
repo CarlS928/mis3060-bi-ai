@@ -141,7 +141,7 @@ def client_year_summary(snapshots, year):
     this_year = snapshots[snapshots["year"] == year]
     if this_year.empty:
         return this_year.assign(ending_aum_ly=[], aum_yoy=[], alpha=[], alpha_signal=[],
-                                suspect_months=[])
+                                suspect_months=[], active_at_year_end=[], status=[])
     # Each client's own last snapshot (a client who left mid-year keeps their
     # last balance here; that matches the per-client rows of the Power BI table).
     last = this_year.loc[this_year.groupby("client_id")["month"].idxmax()]
@@ -158,4 +158,10 @@ def client_year_summary(snapshots, year):
     # snapshot's return is suspect (it is never replaced by an earlier month).
     out["alpha"] = (out["alpha_num"] / out["alpha_den"]).where(out["alpha_den"] > 0)
     out["alpha_signal"] = out["alpha"].map(metrics.alpha_signal)
+    # A client whose last snapshot is before the year's last snapshot left during
+    # the year. Their last balance is shown per client, but it is NOT part of
+    # Ending AUM (a balance at one date): adding these rows up would repeat the
+    # Assignment 6 Part C(a) SUMX trap.
+    out["active_at_year_end"] = out["month"] == this_year["month"].max()
+    out["status"] = out["month"].dt.strftime("Left after %b %Y").where(~out["active_at_year_end"], "Active")
     return out.sort_values("ending_aum", ascending=False).reset_index(drop=True)

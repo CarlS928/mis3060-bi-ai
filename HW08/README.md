@@ -2,7 +2,7 @@
 
 MIS3060 Business Intelligence with AI · Carl Soderman
 
-**App URL:** *(added after deployment, Part E)*
+**App URL: https://mis3060-bi-ai-hw08app.streamlit.app/** (public; Streamlit Community Cloud, main file `HW08/streamlit_app.py`)
 
 > *"Give us one app where we can see how the firm, each advisor and each client is doing — and trust the numbers."*
 
@@ -12,10 +12,10 @@ The app rebuilds my Assignment 7 Power BI report (*Where did 2024 growth come fr
 |---|---|---|
 | **A** App spec | Done | [spec.md](spec.md), [design/](design/) |
 | **B** Data layer & metrics | Done | [wildcat/data.py](wildcat/data.py), [wildcat/metrics.py](wildcat/metrics.py) |
-| **C** Pages | Done (About summary in Part F) | [streamlit_app.py](streamlit_app.py), [app_pages/](app_pages/) |
-| **D** Tests & reconciliation | **34 tests pass**; 5 on-screen numbers match Assignment 6 and the Power BI report | [tests/test_metrics.py](tests/test_metrics.py), [screenshots/](screenshots/), below |
-| **E** Deployment & README | Deploy-ready, tested from the repo root and on the minimum package versions; URL pending | below |
-| **F** AI use | To do | |
+| **C** Pages | Done | [streamlit_app.py](streamlit_app.py), [app_pages/](app_pages/) |
+| **D** Tests & reconciliation | **35 tests pass**; 5 on-screen numbers match Assignment 6 and the Power BI report | [tests/test_metrics.py](tests/test_metrics.py), [screenshots/](screenshots/), below |
+| **E** Deployment & README | **Deployed and public**: all four pages load with no errors in a signed-out browser | below |
+| **F** AI use | Done: 5 prompts logged with the errors checks caught; 8 review findings (4 fixed, 4 won't fix); audited summary on the About page (21 of 21 numbers verified) | [claude/](claude/) |
 
 ## Pages
 
@@ -67,22 +67,23 @@ The tests call `wildcat/metrics.py` on the tables from `wildcat/data.py`, the sa
 | `test_alpha_excludes_suspect_returns` | Retail 2024 alpha 2.40% ("Outperforming"); 7.62% if the suspect rows were kept | A6 Part C(c) |
 | `test_alpha_does_not_fall_back_to_an_earlier_month` | Client 1796 (last five 2024 returns suspect): alpha NaN, not July's +37.5% | A6 Part C(c) |
 | `test_client_table_matches_firm` | The client-month table gives the same firm Ending AUM, clients and alpha | — |
+| `test_departed_clients_are_not_in_ending_aum` | 2023: 162 clients left during the year; flagged, and the 2,325 active clients add up to the 2023 Ending AUM $10,644,971,737.00 (not $11.00B) | A6 Part C(a); added after the Claude Code review |
 | `test_money_format` (8 cases) | `-$1.2M` with the sign first; `n/a` for NaN/None (not `$nanK`) | Part B rule |
 | `test_alpha_signal_thresholds` (6) / `test_growth_gap_flag` (5) | Boundaries at ±2% and ±1.5 pts | A6 measure 10; spec |
 
 **Output** (`pytest -q`, run from `HW08/`):
 
 ```text
-..................................                                       [100%]
-34 passed in 1.67s
+...................................                                      [100%]
+35 passed in 1.69s
 ```
 
 **Do the tests catch a real mistake?** I planted two bugs in a copy of `metrics.py`, ran the tests, and restored the file:
 
 | Planted bug | Result |
 |---|---|
-| `ending_aum` sums every month in the selection (the balance trap) | **10 failed**, 24 passed: the firm, segment, growth-split, trap, first-year and every-year tests |
-| `weighted_alpha` divides by all AUM, so suspect rows dilute the weight | **4 failed**, 30 passed: firm alpha, the Retail suspect test, the client-1796 test and the client-table test |
+| `ending_aum` sums every month in the selection (the balance trap) | **10 failed**, 25 passed: the firm, segment, growth-split, trap, first-year and every-year tests |
+| `weighted_alpha` divides by all AUM, so suspect rows dilute the weight | **4 failed**, 31 passed: firm alpha, the Retail suspect test, the client-1796 test and the client-table test |
 
 ### 2. Running the tests
 
@@ -121,18 +122,38 @@ Two display differences, both rounding only: the app writes billions as `B` (`$1
 | Python version (Advanced settings) | 3.12 |
 | Dependencies | `HW08/requirements.txt` (Community Cloud reads the file next to the main file first) |
 | Theme | `.streamlit/config.toml` at the **repository root**, a copy of `HW08/.streamlit/config.toml` (Community Cloud reads the theme only from the root) |
-| Visibility | Public: if the repository is private, open the app → **Share → Make this app public**, then check it in an incognito window |
+| Visibility | **Public.** Checked in a fresh, signed-out browser session (as in incognito): all four pages load with no errors, the theme is applied, and the Growth Overview shows the 2024 values in the Part D table |
 
 ### Deployment readiness checks
 
 | Check | How it was verified |
 |---|---|
-| **Every imported package is listed, with real minimums** | The app imports only `streamlit`, `pandas` and `plotly` (plus the standard library). `streamlit>=1.50` was not enough: under 1.50 the pages fail with `metric() got an unexpected keyword argument 'delta_arrow'`, and `st.plotly_chart(alt=...)` (chart alt text) first appears in **1.65**. With exactly `streamlit 1.65.0`, `pandas 2.2.3`, `plotly 5.20.0`, all four pages run in all seven filter scenarios and the 34 tests pass. Pytest and Pillow are local tools only and are not listed |
+| **Every imported package is listed, with real minimums** | The app imports only `streamlit`, `pandas` and `plotly` (plus the standard library). `streamlit>=1.50` was not enough: under 1.50 the pages fail with `metric() got an unexpected keyword argument 'delta_arrow'`, and `st.plotly_chart(alt=...)` (chart alt text) first appears in **1.65**. With exactly `streamlit 1.65.0`, `pandas 2.2.3`, `plotly 5.20.0`, all four pages run in all seven filter scenarios and the 34 tests (at that time) pass. Pytest and Pillow are local tools only and are not listed |
 | **Paths are relative to the code file** | `wildcat/data.py` builds the data folder from `Path(__file__).resolve().parent.parent / "data" / "wildcat"`; `st.Page` paths are relative to `streamlit_app.py`. Run from the **repository root** (`streamlit run HW08/streamlit_app.py`, as Community Cloud does), every page loads |
 | **Data is in the repo** | The six CSVs (34 MB, largest 16.9 MB, all under GitHub's 100 MB limit) are committed in `HW08/data/wildcat/`. The repository's root `.gitignore` ignores `*.csv`, so it has an exception, `!HW08/**/*.csv` |
 | **`.venv/` stays out** | `HW08/.gitignore` lists `.venv/`, `__pycache__/` and `.pytest_cache/`; the root `.gitignore` also ignores `.venv/` |
 | **Loads once per session** | `load_data()` in `streamlit_app.py` is `@st.cache_data`: the CSVs are read once (about 3 s on first load), then every page and filter change uses the cached tables |
 | **Empty states** | Each page was run with no tier, no region, a one-tier/one-region selection, 2020 (no prior year) and 2022 (AUM fell): warnings instead of tracebacks, `n/a` instead of fake zeros |
+
+## Claude Code review: findings and fixes
+
+Claude Code reviewed the whole `HW08/` folder for balances vs. flows, caching, empty states and deployment readiness. It measured each suspicion before reporting it. The full log is in [claude/ai_use_log.md](claude/ai_use_log.md#claude-code-review-of-the-whole-hw08-folder).
+
+| # | Finding | Decision |
+|---|---|---|
+| 1 | **Departed clients were summed as if they were still on the book.** In 2023 the Client Explorer list added up to $11.00B and 2,487 clients, while Ending AUM was $10.64B (2,325 clients): 162 clients who left during the year kept their last balance in the list. The advisor top 10 share had the same flaw. This is the Assignment 6 Part C(a) SUMX trap | **Fixed**: Status column and an explanation under the KPIs; advisor top 10 uses only clients still on the book; new test `test_departed_clients_are_not_in_ending_aum` |
+| 2 | The AUM-range slider stopped at $100M, silently dropping larger clients | **Fixed**: top step is "No limit" |
+| 3 | The "suspect returns excluded" card counted clients already removed by the other page filters | **Fixed**: it counts only clients that match the other filters |
+| 4 | `streamlit>=1.50` was below what the code needs (`delta_arrow` needs 1.52, chart `alt` text needs 1.65) | **Fixed**: `streamlit>=1.65`, `pandas>=2.2`, verified on exactly those versions |
+| 5 | `@st.cache_data` copies the cached tables on each rerun (0.10 s) and each session holds the 29 MB client table | **Won't fix**: required by the assignment, small cost; `st.cache_resource` would share one mutable DataFrame across users |
+| 6 | Avg AUM per Client shows `$5.5M` where Power BI showed `$5.48M` | **Won't fix**: one tested `money()` rule for the whole app |
+| 7 | The theme exists twice (`HW08/.streamlit/` and the repo root) and can drift | **Won't fix**: Community Cloud reads only the root copy; both files say so |
+| 8 | Page-specific filters reset when you switch pages | **Won't fix**: Streamlit drops the state of widgets that are not drawn; the shared filters persist |
+
+## Part F: AI use
+
+- **[claude/ai_use_log.md](claude/ai_use_log.md):** five prompts, with what was used, what changed and the error a check caught in each. The main one: `requirements.txt` said `streamlit>=1.50`, and under exactly 1.50 every page crashed (`unexpected keyword argument 'delta_arrow'`).
+- **Audited summary:** on the About page, labelled *AI-assisted · audited*, with its audit table (number → metric function → test or reconciliation row). The text is static, in [claude/md_summary.md](claude/md_summary.md). Claude's draft is in [claude/summary_draft.md](claude/summary_draft.md). `python claude/audit_summary.py` recomputes all 21 numbers and names from `metrics.py` and checks the length (135 words).
 
 ## Known limitations
 
@@ -153,7 +174,7 @@ HW08/
 │   ├── data.py             load_tables, build_monthly, client_snapshots, client_year_summary
 │   ├── metrics.py          KPI functions (no Streamlit)
 │   └── ui.py               Streamlit helpers shared by the pages (filters, captions, empty states, charts)
-├── tests/test_metrics.py   34 pytest tests
+├── tests/test_metrics.py   35 pytest tests
 ├── conftest.py             empty: lets pytest import wildcat
 ├── data/wildcat/           the six Wildcat Capital Clean CSVs (copied from HW05, the files A6 and A7 reconciled against)
 ├── design/                 Power BI page screenshots, Power BI → Streamlit map, side-by-side image
@@ -161,5 +182,6 @@ HW08/
 ├── .streamlit/config.toml  theme
 ├── requirements.txt
 ├── spec.md
-└── README.md
+├── README.md
+└── claude/                 ai_use_log.md, md_summary.md (About-page summary + audit table), summary_draft.md, audit_summary.py
 ```

@@ -208,6 +208,20 @@ def test_client_table_matches_firm(clients):
     assert m.weighted_alpha(c2024) == pytest.approx(0.01447994680056427, rel=RATIO)
 
 
+def test_departed_clients_are_not_in_ending_aum(clients):
+    """2023: 162 clients left during the year. Their last balances are flagged, not counted.
+
+    Adding every client's own last balance is the A6 Part C(a) SUMX trap: it gives
+    $11.00B instead of the 2023 Ending AUM of $10.64B.
+    """
+    summary = data.client_year_summary(clients[clients["year"].isin([2022, 2023])], 2023)
+    active = summary[summary["active_at_year_end"]]
+    assert len(active) == 2_325
+    assert (~summary["active_at_year_end"]).sum() == 162
+    assert active["ending_aum"].sum() == pytest.approx(10_644_971_737.00, abs=CENT)
+    assert summary["ending_aum"].sum() > active["ending_aum"].sum() + 350e6
+
+
 # --- Formatting and thresholds -------------------------------------------------
 
 @pytest.mark.parametrize("value, text", [

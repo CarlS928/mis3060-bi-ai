@@ -21,7 +21,14 @@ summary = data.client_year_summary(snaps, year)
 ui.stop_if_empty(summary, f"No clients in {year} for this selection.")
 
 # --- Page filters (this page only) ---------------------------------------------
-AUM_STEPS = [0, 250e3, 500e3, 1e6, 5e6, 10e6, 25e6, 50e6, 100e6]
+NO_LIMIT = float("inf")   # top step: never drops a client, however large
+AUM_STEPS = [0, 250e3, 500e3, 1e6, 5e6, 10e6, 25e6, 50e6, 100e6, NO_LIMIT]
+
+
+def step_label(value):
+    return "No limit" if value == NO_LIMIT else m.money(value)
+
+
 profiles = sorted(summary["risk_profile"].dropna().unique())
 
 # The risk-profile options depend on the sidebar filters, so its default goes
@@ -32,13 +39,14 @@ state["risk_profiles"] = [p for p in state.get("risk_profiles", profiles) if p i
 f1, f2, f3 = st.columns([3, 3, 2])
 chosen_profiles = f1.multiselect("Risk profile", profiles, key="risk_profiles")
 low, high = f2.select_slider("Ending AUM range", options=AUM_STEPS, key="aum_range",
-                             value=(AUM_STEPS[0], AUM_STEPS[-1]), format_func=m.money)
+                             value=(AUM_STEPS[0], AUM_STEPS[-1]), format_func=step_label)
 exclude_suspect = f3.checkbox("Exclude suspect returns", value=True, key="exclude_suspect",
                               help="Leave out clients with any month in the year whose return is "
                                    "flagged as suspect (is_return_suspect = 1).")
 
 keep = (summary["risk_profile"].isin(chosen_profiles)
         & summary["ending_aum"].between(low, high))
+suspect_left_out = int((keep & (summary["suspect_months"] > 0)).sum()) if exclude_suspect else 0
 if exclude_suspect:
     keep &= summary["suspect_months"] == 0
 listed = summary[keep]
@@ -59,8 +67,14 @@ k1.metric("Clients listed", f"{len(listed):,}", border=True,
 k2.metric("Ending AUM", m.money(m.ending_aum(rows)), border=True)
 k3.metric("AUM-Weighted Alpha (YTD)", m.pct(alpha, digits=2, signed=True), m.alpha_signal(alpha),
           delta_color="off", delta_arrow="off", border=True)
-k4.metric("Suspect returns excluded", f"{(summary['suspect_months'] > 0).sum():,} clients"
-          if exclude_suspect else "none", border=True)
+k4.metric("Left out: suspect returns", f"{suspect_left_out:,} clients" if exclude_suspect else "none",
+          border=True, help="Clients that match the other filters but have a suspect return in the year.")
+
+departed = listed[~listed["active_at_year_end"]]
+if not departed.empty:
+    st.caption(f"{len(departed):,} listed clients left during {year}. The list shows their last balance "
+               f"({m.money(departed['ending_aum'].sum())} in total), but Ending AUM counts only clients "
+               f"on the year's last snapshot, so the list adds up to more than the card.")
 
 # --- Client list + download ------------------------------------------------------
 columns = {
@@ -69,6 +83,7 @@ columns = {
     "benchmark": "Benchmark", "ending_aum": "Ending AUM", "aum_yoy": "AUM YoY %",
     "return_ytd": "Return YTD %", "benchmark_return_ytd": "Benchmark YTD %",
     "alpha": "Alpha YTD %", "alpha_signal": "Alpha signal", "suspect_months": "Suspect months",
+    "status": "Status",
 }
 percent_cols = ["aum_yoy", "return_ytd", "benchmark_return_ytd", "alpha"]
 view = listed[list(columns)].copy()
